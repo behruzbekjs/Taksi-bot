@@ -13,7 +13,7 @@ def run():
 def keep_alive():
     t = Thread(target=run)
     t.start()
-    
+
 import os
 import logging
 from datetime import datetime
@@ -323,11 +323,12 @@ async def send_request_to_drivers(update, context, user_data, location=None, add
 
     for driver in drivers:
         try:
+            username_str = user.username or "Yo'q"
             msg = (
                 f"🚕 Yangi mijoz so'rovi!\n\n"
                 f"👤 Mijoz: {user.first_name}\n"
                 f"📱 Tel: {client_phone}\n"
-                f"🆔 Telegram: @{user.username or 'Yo\'q'}\n"
+                f"🆔 Telegram: @{username_str}\n"
             )
             if address:
                 msg += f"📍 Manzil: {address}\n"
@@ -389,7 +390,7 @@ async def accept_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"🎉 Taksi topildi!\n\n"
             f"👤 Taksichi: {driver.first_name}\n"
             f"📱 Tel: {driver_phone}\n"
-            f"🆔 Telegram: @{driver.username or 'Yo\'q'}\n\n"
+            f"🆔 Telegram: @{driver.username or 'Yoq'}\n\n"
             f"Taksichi siz bilan bog'lanadi!"
         )
     except Exception as e:
