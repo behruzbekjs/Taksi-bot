@@ -85,7 +85,7 @@ def accept_keyboard(client_id, request_id):
     return InlineKeyboardMarkup(keyboard)
 
 # ─────────────────────────────────────────────
-# /START
+# /START VA /HELP BUYRUQLARI
 # ─────────────────────────────────────────────
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -128,6 +128,47 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"Siz kim sifatida ro'yxatdan o'tmoqchisiz?",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+
+    # Admin uchun yordam matni
+    if user_id == ADMIN_ID:
+        await update.message.reply_text(
+            "👨‍💼 Admin paneli yo'riqnomasi:\n\n"
+            "👥 Taksichilar — Barcha ro'yxatdan o'tgan haydovchilarni ko'rish\n"
+            "💰 To'lovlar — Haydovchilar oylik obunasini tasdiqlash\n"
+            "📢 Xabar yuborish — Botning barcha a'zolariga xabar tarqatish\n"
+            "📊 Statistika — Botdagi jami foydalanuvchilar va buyurtmalar hisoboti"
+        )
+        return
+
+    user_data = db.get_user(user_id)
+    if not user_data:
+        await update.message.reply_text(
+            "👋 Botdan foydalanish uchun avval /start buyrug'ini bosing va ro'yxatdan o'ting."
+        )
+        return
+
+    role = user_data.get("role")
+    
+    # Taksichi uchun yordam matni
+    if role == "driver":
+        await update.message.reply_text(
+            "ℹ️ Taksichi uchun yo'riqnoma:\n\n"
+            "🟢 Bo'sh — mijoz so'rovlarini qabul qilish rejimini yoqish\n"
+            "🔴 Band — so'rovlar kelishini vaqtincha to'xtatish\n"
+            "💳 Oylik to'lov: 50,000 so'm\n\n"
+            "Muammo yoki oylik to'lov masalasida admin bilan bog'laning."
+        )
+    # Mijoz uchun yordam matni
+    else:
+        await update.message.reply_text(
+            "ℹ️ Bot haqida:\n\n"
+            "1. 🚕 Taksi chaqirish — geolokatsiya yoki manzil yuboring, tizim sizga eng yaqin bo'sh haydovchini topadi.\n"
+            "2. 📞 Taksichilar ro'yxati — ayni vaqtda bo'sh bo'lgan barcha taksichilar raqamlarini ko'ring.\n\n"
+            "Muammo yuzaga kelsa, admin bilan bog'lanishingiz mumkin."
+        )
 
 # ─────────────────────────────────────────────
 # ROL TANLASH
@@ -494,7 +535,10 @@ async def pay_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 def main():
     app = Application.builder().token(BOT_TOKEN).build()
 
+    # Komandalar ro'yxatiga /start va /help qo'shildi
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+    
     app.add_handler(MessageHandler(filters.CONTACT, contact_handler))
     app.add_handler(MessageHandler(filters.LOCATION, location_handler))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
